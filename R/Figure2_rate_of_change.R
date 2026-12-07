@@ -178,18 +178,18 @@ setnames(arrows, c("raw_slope_DOC","p_DOC","raw_slope_Secchi","p_Secchi"),
 ## brown up / blue down / grey X, coloured by DIRECTION of that variable (not by "darkening"):
 ## for DOC, up = more carbon; for Secchi, up = clearer water. Labelled so the two can't be confused.
 glyph <- function(s,p) fifelse(!is.na(p) & p<0.05 & s>0,
-    "<span style='color:#a1622f;font-weight:bold;font-size:12pt'>&#8593;</span>",
+    "<span style='color:#a1622f;font-weight:bold;font-size:14.8pt'>&#8593;</span>",
   fifelse(!is.na(p) & p<0.05 & s<0,
-    "<span style='color:#1f6f9e;font-weight:bold;font-size:12pt'>&#8595;</span>",
-    "<span style='color:#9a9a9a;font-weight:bold;font-size:9pt'>&#10005;</span>"))
-arrows[, lab_md := sprintf("<span style='font-size:7pt'>DOC</span>%s&nbsp;&nbsp;<span style='font-size:7pt'>Sec</span>%s",
+    "<span style='color:#1f6f9e;font-weight:bold;font-size:14.8pt'>&#8595;</span>",
+    "<span style='color:#9a9a9a;font-weight:bold;font-size:11.1pt'>&#10005;</span>"))
+arrows[, lab_md := sprintf("<span style='font-size:8.6pt'>DOC</span>%s&nbsp;&nbsp;<span style='font-size:8.6pt'>Sec</span>%s",
         glyph(doc_s,doc_p), glyph(sec_s,sec_p))]
 
 w <- merge(w, arrows[, .(lakeid, lab_md)], by="lakeid", all.x=TRUE)
 ## n = number of profiles (distinct sampling dates with temperature or DO) per lake in the Apr 1-Nov 15 window
 ncast <- prof[is.finite(wtemp) | is.finite(o2) | is.finite(o2sat), .(ncast=uniqueN(date)), by=lakeid]
 w <- merge(w, ncast, by="lakeid", all.x=TRUE)
-w[, striplab := sprintf("<span style='font-size:7pt;font-weight:bold'>%s</span><br>%s<br><span style='font-size:5pt;color:#555555'>n = %s profiles</span>",
+w[, striplab := sprintf("<span style='font-size:8.6pt;font-weight:bold'>%s</span><br>%s<br><span style='font-size:6.2pt;color:#555555'>n = %s profiles</span>",
                         name, fifelse(is.na(lab_md), "", lab_md), format(ncast, big.mark=","))]
 ## three panel groups: northern lakes split by clarity trend (the bogs and Crystal are browning),
 ## then the southern lakes; within a group, lakes run by descending max depth
@@ -227,14 +227,14 @@ xsc <- scale_x_continuous(breaks=c(106,136.5,167,197.5,228.5,259,289.5,312.5),
                           minor_breaks=NULL, expand=c(0,0))
 ## text sizes scaled down for the 6.5in-wide output (was 12in) so panel titles like
 ## "Northern Forested Lakes" fit without clipping
-th <- theme_minimal(base_size=6.5) + theme(
+th <- theme_minimal(base_size=8) + theme(
   panel.grid=element_blank(), panel.spacing=unit(0.25,"lines"), plot.margin=margin(1, 3, 1, 3),
   legend.position="bottom", legend.key.width=unit(0.5,"cm"), legend.key.height=unit(0.22,"cm"),
-  legend.title=element_text(size=6.5), plot.title=element_text(face="bold",size=9.5),
-  plot.subtitle=element_text(face="bold", size=6.5, color="grey30"),
-  axis.text=element_text(size=5), axis.text.x=element_text(size=6),
-  axis.title.y=element_text(size=7.5),
-  strip.text.y.right=element_markdown(angle=0, hjust=0, size=5, lineheight=1.2))
+  legend.title=element_text(size=8), plot.title=element_text(face="bold",size=11.7),
+  plot.subtitle=element_text(face="bold", size=8, color="grey30"),
+  axis.text=element_text(size=6.2), axis.text.x=element_text(size=7.4),
+  axis.title.y=element_text(size=9.2),
+  strip.text.y.right=element_markdown(angle=0, hjust=0, size=6.2, lineheight=1.2))
 
 block <- function(gg, vv, pal, right, ttl, sub, mode="cell"){
   d <- w[grp==gg & var==vv]
@@ -273,7 +273,7 @@ make_fig <- function(dovar, dopal, dolab, subtitle, outfile, mode="cell"){
   ## each group is a row: its title on a strip spanning both columns, then temperature (left) and
   ## DO (right) panels; the column subtitles only on the top group
   ttl_row <- function(txt) wrap_elements(full=grid::textGrob(txt, x=unit(0.02, "npc"), y=unit(0.2, "npc"), hjust=0, vjust=0,
-                 gp=grid::gpar(fontface="bold", fontsize=9.5))) & theme(plot.margin=margin(0, 0, 0, 0))
+                 gp=grid::gpar(fontface="bold", fontsize=11.7))) & theme(plot.margin=margin(0, 0, 0, 0))
   rows <- list(); hts <- c()
   for(gg in names(GROUPS)){ y <- yrs_of(gg); top <- gg == names(GROUPS)[1]
     rows <- c(rows, list(ttl_row(sprintf(GROUPS[[gg]], y$lo, y$hi)),

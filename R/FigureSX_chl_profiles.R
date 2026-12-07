@@ -66,7 +66,7 @@ w[, dcmlab := mapply(function(ze,zr,ce,cr){
 
 ## panel titles: lake name (bold) + DCM shift, same convention as FigureSX_clarity_trends.R / FigureSX_o2_profiles.R
 m2 <- merge(meta, w[, .(lakeid, dcmlab)], by="lakeid")
-m2[, striplab := sprintf("<span style='font-size:7pt;font-weight:bold'>%s</span><br>%s", name, dcmlab)]
+m2[, striplab := sprintf("<span style='font-size:8.6pt;font-weight:bold'>%s</span><br>%s", name, dcmlab)]
 ord <- m2[order(-zmax), striplab]
 prof <- merge(prof, m2[, .(lakeid,striplab)], by="lakeid")[, strip := factor(striplab, levels=ord)]
 pk   <- merge(w,    m2[, .(lakeid,striplab)], by="lakeid")[, strip := factor(striplab, levels=ord)]
@@ -74,13 +74,13 @@ pk   <- merge(w,    m2[, .(lakeid,striplab)], by="lakeid")[, strip := factor(str
 ## geom_path joins points in ROW order and the merges above re-sort by the join key: sort by depth
 setorder(prof, lakeid, era, depth)
 
-th <- theme_minimal(base_size=6.5) + theme(
+th <- theme_minimal(base_size=8) + theme(
   panel.grid.minor=element_blank(), panel.spacing=unit(0.4,"lines"),
   legend.position="bottom", legend.key.width=unit(0.5,"cm"), legend.key.height=unit(0.22,"cm"),
-  legend.title=element_text(size=6.5),
-  axis.text=element_text(size=5), axis.text.x=element_text(size=6),
-  axis.title=element_text(size=7.5),
-  strip.text=element_markdown(size=5, lineheight=1.2))
+  legend.title=element_text(size=8),
+  axis.text=element_text(size=6.2), axis.text.x=element_text(size=7.4),
+  axis.title=element_text(size=9.2),
+  strip.text=element_markdown(size=6.2, lineheight=1.2))
 
 g <- ggplot(prof, aes(chl, depth, color=era)) +
   geom_path(linewidth=0.6) + geom_point(size=0.5) +

@@ -128,12 +128,13 @@ panel <- function(a, depths, pal, title, show_y, tile_col="white") {
     geom_vline(xintercept=mbound, color="grey15", linewidth=0.1, linetype="22") +
     scale_y_discrete(drop=FALSE) + xsc + pal +
     labs(title=title, x=NULL, y=if (show_y) "Depth" else NULL) +
-    theme_minimal(base_size=6) +
-    theme(panel.grid=element_blank(), plot.title=element_text(face="bold", size=6.5),
-          axis.text=element_text(size=5),
+    theme_minimal(base_size=7.4) +
+    theme(panel.grid=element_blank(), plot.title=element_text(face="bold", size=8),
+          axis.text=element_text(size=6.2),
+          axis.text.x=element_text(size=5.6),   # month labels: Oct/Nov are adjacent and collide at the scaled-up size
           ## compact colorbars so the four stacked legends fit beside the panels
           legend.key.height=unit(0.22,"cm"), legend.key.width=unit(0.2,"cm"),
-          legend.title=element_text(size=5.5), legend.text=element_text(size=5),
+          legend.title=element_text(size=6.8), legend.text=element_text(size=6.2),
           legend.spacing.y=unit(0.1,"cm"), plot.margin=margin(2,2,2,2))
 }
 
@@ -167,7 +168,9 @@ for (v in DO) {
   ## edge, so the keys sit beside the panels they describe instead of in one detached stack
   row_t <- (p_t06 | p_tmd | p_tdf) + plot_layout(guides="collect") &
     theme(legend.box.background = element_rect(colour = "black", fill = "grey95", linewidth = 0.2),
-      legend.box.margin     = margin(4, 9, 4, 9))   # padding between the box edge and the legends
+      legend.box.margin     = margin(2, 9, 2, 9),   # padding between the box edge and the legends
+      legend.spacing.y      = unit(0, "cm"),       # tight: the temperature row is short, so its legend box must fit in it
+      legend.key.height     = unit(0.17, "cm"))
     
   row_o <- (p_o06 | p_omd | p_odf) + plot_layout(guides="collect") &
     theme(legend.box.background = element_rect(colour = "black", fill = "grey95", linewidth = 0.2),

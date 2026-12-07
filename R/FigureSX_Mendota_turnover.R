@@ -72,9 +72,9 @@ med <- tt[, .(med=median(best, na.rm=TRUE)), by=.(decade=10*(year %/% 10))]; pri
 ## ---- plots ----
 dlab <- function(x) format(as.Date(x - 1, origin="2001-01-01"), "%b %d")   # day of year -> date (non-leap)
 YL <- c(270, 316)
-th <- theme_minimal(base_size=8) + theme(panel.grid.minor=element_blank(),
-  plot.tag=element_text(face="bold", size=10), legend.position="bottom", legend.title=element_blank(),
-  legend.text=element_text(size=7))
+th <- theme_minimal(base_size=9.8) + theme(panel.grid.minor=element_blank(),
+  plot.tag=element_text(face="bold", size=12.3), legend.position="bottom", legend.title=element_blank(),
+  legend.text=element_text(size=8.6))
 pts <- rbind(tt[is.finite(best), .(year, best, lo=fifelse(is.finite(turn_buoy), NA_real_, lo),
                                     hi=fifelse(is.finite(turn_buoy), NA_real_, hi), src)],
              data.table(year=1906, best=t06$turn, lo=t06$lo, hi=t06$hi, src="1906 (Birge & Juday)"))
@@ -87,7 +87,7 @@ pa <- ggplot(pts, aes(x, best, color=src, shape=src)) +
   annotate("segment", x=1995, xend=LAST, y=S_best$int + S_best$slope*1995, yend=S_best$int + S_best$slope*LAST,
            linewidth=0.5, color="grey30") +
   geom_point(size=1.6) +
-  annotate("text", x=LAST, y=YL[2], hjust=1, vjust=1, size=2.4, color="grey20",
+  annotate("text", x=LAST, y=YL[2], hjust=1, vjust=1, size=3, color="grey20",
            label=sprintf("1995–%d: +%.1f days/decade (p = %.2f)", LAST, 10*S_best$slope, S_best$p)) +
   scale_x_continuous(breaks=c(X06, seq(1995, 2025, 10)), labels=c("1906", seq(1995, 2025, 10))) +
   scale_y_continuous(labels=dlab, breaks=seq(270, 310, 10)) + coord_cartesian(ylim=YL) +
@@ -102,9 +102,9 @@ pb <- ggplot(dens, aes(doy, d, group=grp)) +
   geom_line(data=dens[src == "1906 (Birge & Juday)"], color="black", linewidth=0.6) +
   geom_point(data=dens[src == "1906 (Birge & Juday)"], color="black", size=0.8, shape=17) +
   geom_hline(yintercept=THR, linetype="dashed", linewidth=0.35) +
-  annotate("text", x=330, y=THR, label="0.3 kg m⁻³", vjust=-0.5, hjust=1, size=2.3) +
-  annotate("text", x=186, y=0.75, label="1906", hjust=0, size=2.5, fontface="bold") +
-  annotate("text", x=186, y=0.5, label=sprintf("Buoy, %d–%d", min(bd$year), max(bd$year)), hjust=0, size=2.3, color="grey45") +
+  annotate("text", x=330, y=THR, label="0.3 kg m⁻³", vjust=-0.5, hjust=1, size=2.8) +
+  annotate("text", x=186, y=0.75, label="1906", hjust=0, size=3.1, fontface="bold") +
+  annotate("text", x=186, y=0.5, label=sprintf("Buoy, %d–%d", min(bd$year), max(bd$year)), hjust=0, size=2.8, color="grey45") +
   scale_x_continuous(breaks=c(182, 213, 244, 274, 305, 335), labels=c("Jul","Aug","Sep","Oct","Nov","Dec"),
                      limits=c(182, 335)) +
   labs(x=NULL, y="Bottom − surface density (kg m⁻³)", tag="B") + th

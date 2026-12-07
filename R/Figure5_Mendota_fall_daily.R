@@ -83,9 +83,9 @@ ga <- ggplot(tr, aes(pday, dbin, fill=slope)) +
   scale_y_reverse(expand=c(0,0), breaks=seq(0, 20, 5)) +
   labs(x=NULL, y="Depth (m)", tag="A",
        title=sprintf("Temperature trend by depth and day, %d–%d", min(keep), max(keep))) +
-  theme_minimal(base_size=7) +
-  theme(panel.grid=element_blank(), plot.title=element_text(face="bold", size=7), legend.position="bottom",
-        legend.key.width=unit(0.6,"cm"), legend.key.height=unit(0.22,"cm"), plot.tag=element_text(face="bold", size=10))
+  theme_minimal(base_size=8.6) +
+  theme(panel.grid=element_blank(), plot.title=element_text(face="bold", size=8.6), legend.position="bottom",
+        legend.key.width=unit(0.6,"cm"), legend.key.height=unit(0.22,"cm"), plot.tag=element_text(face="bold", size=12.3))
 
 ## ---- panel B: buoy turnover dates ----------------------------------------------------------------
 tpath <- "figures/figSX_Mendota_turnover.csv"
@@ -100,15 +100,15 @@ gb <- ggplot(to, aes(year, turn)) +
   annotate("segment", x=min(to$year), xend=max(to$year), y=to_int + to_sen/10*min(to$year),
            yend=to_int + to_sen/10*max(to$year), linewidth=0.5, color="grey30") +
   geom_point(size=1.6, color="#b2182b", shape=15) +
-  annotate("text", x=min(to$year), y=Inf, hjust=0, vjust=1.3, size=2.2, color="grey20",
+  annotate("text", x=min(to$year), y=Inf, hjust=0, vjust=1.3, size=2.7, color="grey20",
            label=sprintf("%+.1f days/decade (p = %.2f)", to_sen, to_p)) +
   scale_y_continuous(breaks=c(274, 281, 288, 295, 305, 312), labels=c("1 Oct","8","15","22","1 Nov","8"),
                      limits=c(274, 314)) +
   scale_x_continuous(breaks=seq(2010, 2025, 5)) +
   labs(x=NULL, y=NULL, tag="B", title="Fall turnover date") +
-  theme_minimal(base_size=7) +
-  theme(panel.grid.minor=element_blank(), plot.title=element_text(face="bold", size=7),
-        plot.tag=element_text(face="bold", size=10))
+  theme_minimal(base_size=8.6) +
+  theme(panel.grid.minor=element_blank(), plot.title=element_text(face="bold", size=8.6),
+        plot.tag=element_text(face="bold", size=12.3))
 g <- ga + gb + plot_layout(widths=c(2.6, 1))
 ggsave("figures/fig05_Mendota_fall_daily.png", g, width=6.5, height=3.4, dpi=500, bg="white")
 cat("wrote figures/fig05_Mendota_fall_daily.png\n")

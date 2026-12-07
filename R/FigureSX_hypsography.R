@@ -46,8 +46,8 @@ curve[, lab := factor(lab, levels=meta[match(ord, name), lab])]
 curve[, name := factor(name, levels=ord)]
 
 regcol <- c(Northern="#1b7837", Southern="#b2182b")
-th <- theme_minimal(base_size=7) + theme(panel.grid.minor=element_blank(),
-  strip.text=element_text(size=5.5, hjust=0, lineheight=1.1), plot.tag=element_text(face="bold", size=9),
+th <- theme_minimal(base_size=8.6) + theme(panel.grid.minor=element_blank(),
+  strip.text=element_text(size=6.8, hjust=0, lineheight=1.1), plot.tag=element_text(face="bold", size=11.1),
   legend.position="bottom", legend.key.width=unit(0.6,"cm"))
 
 pa <- ggplot(curve, aes(area_ha, depth_m, color=region)) +
@@ -61,10 +61,10 @@ pa <- ggplot(curve, aes(area_ha, depth_m, color=region)) +
 pb <- ggplot(curve, aes(rel_area, rel_depth, group=name, color=region)) +
   geom_line(data=data.table(rel_depth=seq(0,1,0.01))[, rel_area := (1-rel_depth)^2], aes(rel_area, rel_depth),
             inherit.aes=FALSE, color="grey60", linewidth=0.35, linetype="22") +   # cone: A/A0 = (1 - z/zmax)^2
-  annotate("text", x=0.12, y=0.55, label="cone", size=1.9, color="grey50", angle=-62) +
+  annotate("text", x=0.12, y=0.55, label="cone", size=2.3, color="grey50", angle=-62) +
   geom_path(linewidth=0.5) +
   geom_text_repel(data=curve[, .SD[which.min(abs(rel_area - 0.5))], by=name],
-            aes(rel_area, rel_depth, label=name), size=1.9, show.legend=FALSE, seed=2,
+            aes(rel_area, rel_depth, label=name), size=2.3, show.legend=FALSE, seed=2,
             nudge_x=0.25, direction="y", segment.size=0.2, segment.color="grey60", box.padding=0.12,
             xlim=c(0.75, 1.3), min.segment.length=0) +
   scale_y_reverse(limits=c(1, 0), breaks=seq(0,1,0.25)) +

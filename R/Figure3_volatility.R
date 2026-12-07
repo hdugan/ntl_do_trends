@@ -67,10 +67,10 @@ for(z in list(list("Fig 3 (fig03_volatility): each depth bin equal", A), list("F
 mbound <- c(91,121,152,182,213,244,274,305,320)
 xsc <- scale_x_continuous(breaks=c(106,136.5,167,197.5,228.5,259,289.5,312.5),
          labels=c("Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"), limits=c(91,320), expand=c(0,0))
-th <- theme_minimal(base_size=7) + theme(
-  panel.grid=element_blank(), plot.title=element_text(face="bold", size=7.5, hjust=0.5),
+th <- theme_minimal(base_size=8.6) + theme(
+  panel.grid=element_blank(), plot.title=element_text(face="bold", size=9.2, hjust=0.5),
   legend.position="bottom", legend.key.height=unit(0.22,"cm"), legend.key.width=unit(0.5,"cm"),
-  legend.title=element_text(size=6), legend.text=element_text(size=5.5), axis.text=element_text(size=6))
+  legend.title=element_text(size=7.4), legend.text=element_text(size=6.8), axis.text=element_text(size=7.4))
 
 ## same palettes and limits as Figure 2 so the colours mean the same thing in both figures
 pal_T <- scale_fill_gradientn(colours=c("#2166ac","#4393c3","#92c5de","#d1e5f0","#f7f7f7","#fddbc7","#f4a582","#d6604d","#b2182b"),
@@ -92,14 +92,14 @@ column <- function(vv, ttl, pal, left, S, sizename, tag=NULL){
     geom_hline(yintercept=0, color="grey30", linewidth=0.3) +
     ## y title drawn as text just left of the tick labels: a normal axis title would sit left of the
     ## (aligned) column holding the tiles' wide lake-name labels, far from this axis
-    { if(left) annotate("text", x=-Inf, y=(YMAX - YMIN)/2, label="% significant", angle=90, vjust=-3.3, size=2.5) } +
+    { if(left) annotate("text", x=-Inf, y=(YMAX - YMIN)/2, label="% significant", angle=90, vjust=-3.3, size=3.1) } +
     coord_cartesian(clip="off") +
     geom_vline(xintercept=mbound, color="white", linewidth=0.4) +
-    annotate("text", x=113, y=0.7*YMAX,  label="Increase", hjust=0, size=2.1, fontface="italic", color="grey30") +
-    annotate("text", x=113, y=-0.75*YMIN, label="Decrease", hjust=0, size=2.1, fontface="italic", color="grey30") +
+    annotate("text", x=113, y=0.7*YMAX,  label="Increase", hjust=0, size=2.6, fontface="italic", color="grey30") +
+    annotate("text", x=113, y=-0.75*YMIN, label="Decrease", hjust=0, size=2.6, fontface="italic", color="grey30") +
     xsc + scale_y_continuous(limits=c(-YMIN, YMAX), expand=c(0,0), labels=function(b) abs(b)) +
     labs(title=ttl, tag=tag, x=NULL, y=NULL) + th +
-    theme(plot.tag=element_text(face="bold", size=9)) +
+    theme(plot.tag=element_text(face="bold", size=11.1)) +
     theme(axis.text.x=element_blank(), legend.position="none") +
     { if(!left) theme(axis.text.y=element_blank()) }
   tiles <- ggplot(s[var==vv], aes(tbin, name)) +
@@ -110,7 +110,7 @@ column <- function(vv, ttl, pal, left, S, sizename, tag=NULL){
     annotate("rect", xmin=91, xmax=320, ymin=GRP_BREAKS[1], ymax=GRP_BREAKS[2],
              fill=NA, color="grey20", linetype="dashed", linewidth=0.35) +
     { if(!left) annotate("text", x=Inf, y=mean(GRP_BREAKS), label="Browning", angle=-90, vjust=-0.6,
-                         size=2.3, fontface="italic", color="grey20") } +
+                         size=2.8, fontface="italic", color="grey20") } +
     coord_cartesian(clip="off") +
     xsc + pal +
     scale_size_area(max_size=3, limits=c(0,100), breaks=c(10,30,60), name=sizename) +

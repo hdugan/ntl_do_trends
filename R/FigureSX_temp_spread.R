@@ -42,16 +42,16 @@ thr <- mean(LIM)                                   # white labels on the darker 
 panel <- function(sp, ttl, top_months){
   ggplot(sp, aes(mlab, lake, fill=spread)) +
     geom_tile(color="white", linewidth=0.6) +
-    geom_text(aes(label=sprintf("%.1f", spread), color=spread > thr), size=2.4) +
+    geom_text(aes(label=sprintf("%.1f", spread), color=spread > thr), size=3) +
     scale_color_manual(values=c(`TRUE`="white", `FALSE`="grey15"), guide="none") +
     scale_fill_viridis_c(option="mako", direction=-1, limits=LIM, name="Spread (°C, 5th–95th percentile)") +
     scale_x_discrete(position="top", expand=c(0,0)) + scale_y_discrete(expand=c(0,0)) +
     labs(x=NULL, y=NULL, title=ttl) +
-    theme_minimal(base_size=8.5) +
-    theme(panel.grid=element_blank(), axis.text.x=element_text(size=7.5),
-          plot.title=element_text(face="bold", size=9, margin=margin(b=2)), plot.title.position="plot",
+    theme_minimal(base_size=10.5) +
+    theme(panel.grid=element_blank(), axis.text.x=element_text(size=9.2),
+          plot.title=element_text(face="bold", size=11.1, margin=margin(b=2)), plot.title.position="plot",
           legend.position="bottom", legend.key.width=unit(1,"cm"), legend.key.height=unit(0.25,"cm"),
-          legend.title.position="top", legend.title=element_text(hjust=0.5, size=8)) +
+          legend.title.position="top", legend.title=element_text(hjust=0.5, size=9.8)) +
     { if(!top_months) theme(axis.text.x=element_blank()) }
 }
 g <- (panel(S, "A  Surface water (0–1 m)", TRUE) / panel(B, "B  Bottom water (deepest 1 m)", FALSE)) +

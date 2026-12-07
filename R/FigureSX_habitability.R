@@ -89,10 +89,10 @@ g_plot <- ggplot(wide, aes(x=tbin, y=dbin, fill=state)) +
   guides(fill=guide_legend(nrow=2, byrow=TRUE)) +
   facet_wrap(~strip, ncol=3, scales="free_y") +
   labs(x=NULL, y="Depth (m)") +
-  theme_minimal(base_size=7) +
+  theme_minimal(base_size=8.6) +
   theme(panel.grid=element_blank(), legend.position="bottom", legend.key.size=unit(0.3,"cm"),
-        legend.text=element_text(size=6), axis.text=element_text(size=5.5),
-        strip.text=element_text(face="bold", size=7), panel.spacing=unit(0.5,"lines"))
+        legend.text=element_text(size=7.4), axis.text=element_text(size=6.8), axis.text.x=element_text(size=6.2),
+        strip.text=element_text(face="bold", size=8.6), panel.spacing=unit(0.5,"lines"))
 
 ggsave("figures/figSX_habitability.png", g_plot, width=6.5, height=5.6, dpi=500, bg="white")
 cat("wrote figures/figSX_habitability.png\n")

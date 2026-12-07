@@ -121,13 +121,16 @@ print(tbl, nrows=100)
 
 ## ---------------- strip labels: 3 metrics for northern, 2 for southern lakes -----------------------
 fw[, striplab_n := sprintf(
-      "<span style='font-size:7pt;font-weight:bold'>%s</span> (northern)<br>Kd %+.2f%s &middot; DOC %+.2f%s &middot; Secchi %+.2f%s",
+      "<span style='font-size:8.6pt;font-weight:bold'>%s</span> (northern)<br>Kd %+.2f%s &middot; DOC %+.2f%s &middot; Secchi %+.2f%s",
       name, slope_Kd, star(p_Kd), slope_DOC, star(p_DOC), slope_Secchi, star(p_Secchi))]
 fw[, striplab_s := sprintf(
-      "<span style='font-size:7pt;font-weight:bold'>%s</span> (southern)<br>DOC %+.2f%s &middot; Secchi %+.2f%s",
+      "<span style='font-size:8.6pt;font-weight:bold'>%s</span> (southern)<br>DOC %+.2f%s &middot; Secchi %+.2f%s",
       name, slope_DOC, star(p_DOC), slope_Secchi, star(p_Secchi))]
 fw[, striplab := fifelse(region=="Northern", striplab_n, striplab_s)]
-ord <- fw[order(region, -zmax), striplab]  # same lake order as Figure2_rate_of_change.R
+## same lake order as Figure2_rate_of_change.R: northern lakes with no clarity change, then the northern
+## lakes with a browning trend (Crystal, Trout Bog, Crystal Bog), then southern; descending zmax within a group
+fw[, grp := fcase(lakeid %in% c("CR","TB","CB"), 2L, region=="Northern", 1L, default=3L)]
+ord <- fw[order(grp, -zmax), striplab]
 fw[, strip := factor(striplab, levels=ord)]
 dat <- merge(dat, fw[,.(lakeid,strip,region)], by="lakeid")
 
@@ -142,14 +145,15 @@ dat[,  metric := factor(metric, levels=c("Kd","DOC","Secchi"), labels=lv)]
 segs[, metric := factor(metric, levels=c("Kd","DOC","Secchi"), labels=lv)]
 pal <- setNames(c("#2b6a3d","#6a4c93","#1f6f9e"), lv)
 
-th <- theme_minimal(base_size=6.5) + theme(
+## base size 8 (Figure 2 uses 6.5); all other font sizes scaled by 8/6.5 = 1.23 for legibility
+th <- theme_minimal(base_size=8) + theme(
   panel.grid.minor=element_blank(), panel.spacing=unit(0.4,"lines"),
   legend.position="bottom", legend.key.width=unit(0.5,"cm"), legend.key.height=unit(0.22,"cm"),
-  legend.title=element_text(size=6.5), plot.title=element_text(face="bold",size=9.5),
-  plot.subtitle=element_text(face="bold", size=6.5, color="grey30"),
-  axis.text=element_text(size=5), axis.text.x=element_text(size=6),
-  axis.title.y=element_text(size=7.5),
-  strip.text=element_markdown(size=5, lineheight=1.2))
+  legend.title=element_text(size=8), plot.title=element_text(face="bold",size=11.5),
+  plot.subtitle=element_text(face="bold", size=8, color="grey30"),
+  axis.text=element_text(size=6.2), axis.text.x=element_text(size=7.4),
+  axis.title.y=element_text(size=9.2),
+  strip.text=element_markdown(size=6.2, lineheight=1.2))
 
 g <- ggplot(dat, aes(year, darkness, color=metric)) +
   geom_hline(yintercept=0, color="grey80", linewidth=0.3) +

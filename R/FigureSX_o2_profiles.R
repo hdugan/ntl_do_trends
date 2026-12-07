@@ -85,7 +85,7 @@ do <- rbind(do, juday28)
 setorder(do, lakeid, era, depth)   # geom_path joins in row order; guard against merge re-sorting
 
 ## panel titles: lake name (bold) + region tag, same convention as FigureSX_clarity_trends.R
-meta[, striplab := sprintf("<span style='font-size:7pt;font-weight:bold'>%s</span> (%s)",
+meta[, striplab := sprintf("<span style='font-size:8.6pt;font-weight:bold'>%s</span> (%s)",
                             name, tolower(region))]
 striplabs <- setNames(meta$striplab, meta$lakeid)
 lake_ord <- meta[order(region,-zmax), lakeid]
@@ -105,12 +105,12 @@ xr <- range(do$o2sat, na.rm=TRUE)
 ## copies of the (structurally identical) legend across these independent ggplots rather than
 ## merging them into one, for reasons that resisted a few different fixes -- extracted and placed
 ## manually below instead (see extract_legend()).
-th <- theme_minimal(base_size=6.5) + theme(
+th <- theme_minimal(base_size=8) + theme(
   panel.grid.minor=element_blank(), panel.spacing=unit(0.4,"lines"),
   legend.position="none",
-  plot.title=element_markdown(size=5, lineheight=1.2, hjust=0.5),
-  axis.text=element_text(size=5), axis.text.x=element_text(size=6),
-  axis.title=element_text(size=7.5))
+  plot.title=element_markdown(size=6.2, lineheight=1.2, hjust=0.5),
+  axis.text=element_text(size=6.2), axis.text.x=element_text(size=7.4),
+  axis.title=element_text(size=9.2))
 
 ## x-axis TITLE is a single shared caption below the whole grid (added via plot_annotation), not
 ## repeated per panel -- but every panel shows its own 0/50/100 x tick numbers and its own depth
@@ -138,7 +138,7 @@ panels <- c(panels, lapply(seq_along(south), function(i) mkpanel(south[i], show_
 extract_legend <- function(p){
   pdf(NULL)  # ggplotGrob() opens a graphics device if none is open, leaving an Rplots.pdf behind
   on.exit(dev.off())
-  g <- ggplotGrob(p + theme(legend.position="bottom", legend.title=element_text(size=6.5)))
+  g <- ggplotGrob(p + theme(legend.position="bottom", legend.title=element_text(size=8)))
   g$grobs[[which(sapply(g$grobs, function(x) x$name) == "guide-box")]]
 }
 legend_grob <- extract_legend(mkpanel(north[1], show_ytitle=TRUE))
@@ -146,7 +146,7 @@ legend_grob <- extract_legend(mkpanel(north[1], show_ytitle=TRUE))
 grid <- wrap_plots(panels, ncol=4, nrow=3)
 design <- grid / wrap_elements(full=legend_grob) + plot_layout(heights=c(1,0.08))
 design <- design + plot_annotation(caption="Dissolved oxygen (% sat)",
-  theme=theme(plot.caption=element_text(hjust=0.5, size=7.5, margin=margin(t=2))))
+  theme=theme(plot.caption=element_text(hjust=0.5, size=9.2, margin=margin(t=2))))
 ggsave("figures/figSX_o2_profiles.png", design, width=6.5, height=6, dpi=500, bg="white")
 cat("wrote figures/figSX_o2_profiles.png\n")
 
@@ -208,7 +208,7 @@ do3 <- p3[, .(o2sat=median(o2sat)), by=.(lakeid, era, depth=round(adj_depth))]
 do3 <- merge(do3, meta, by="lakeid")
 setorder(do3, lakeid, era, depth)
 
-lab_by_lake <- setNames(sprintf("<span style='font-size:7pt;font-weight:bold'>%s</span> (level-adjusted)",
+lab_by_lake <- setNames(sprintf("<span style='font-size:8.6pt;font-weight:bold'>%s</span> (level-adjusted)",
                                  meta$name), meta$lakeid)
 ord3 <- lab_by_lake[meta[lakeid %in% c("CR","SP","BM")][order(-zmax), lakeid]]
 do3[, strip := factor(lab_by_lake[lakeid], levels=ord3)]
@@ -223,7 +223,7 @@ g3 <- ggplot(do3, aes(o2sat, depth, color=era)) +
   scale_color_manual(values=pal[lv_decades], name=NULL, drop=FALSE, limits=lv_decades) +
   labs(x="Dissolved oxygen (% sat)", y="Depth below long-term median lake level (m)") +
   th + theme(legend.position="bottom", plot.title=element_blank(),
-             strip.text=element_markdown(size=5.5, lineheight=1.2))
+             strip.text=element_markdown(size=6.8, lineheight=1.2))
 ggsave("figures/figSX_o2_profiles_leveladjusted.png", g3, width=6.5, height=2.7, dpi=500, bg="white")
 cat("wrote figures/figSX_o2_profiles_leveladjusted.png\n")
 
