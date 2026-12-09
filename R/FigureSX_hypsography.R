@@ -1,11 +1,11 @@
-## FigureSX_hypsography.R: hypsographic curves for the 9 NTL lakes, from data/Bathymetry/lakehypsometry.csv
+## FigureSX_hypsography.R: hypsographic curves for the 9 NTL lakes, from data/lakehypsometry.csv
 ## (the same file that weights depth bins by volume in fig03_volatility_volume.png, Figure3_volatility.R).
 ## lakehypsometry.csv gives hp_factor = fraction of lake volume per layer (each lake sums to 1); see the
 ## layer-convention note below. Area at a layer's mid-depth is proportional to hp_factor / layer thickness;
 ## it is scaled so the shallowest layer equals the lake's surface area (lake_characteristics.csv).
 ##   (A) one panel per lake, absolute area (ha) vs depth
 ##   (B) all lakes on relative axes (area / surface area vs depth / max depth), with a cone for reference
-## (data/Bathymetry/lakemorphometry.csv is not used: it covers only the sampled basin of Allequash and Trout
+## (data/lakemorphometry.csv is not used: it covers only the sampled basin of Allequash and Trout
 ##  and has no areas for Mendota or Monona.)
 suppressMessages({library(data.table); library(ggplot2); library(patchwork); library(ggrepel)})
 
@@ -18,7 +18,7 @@ meta <- data.table(
 lc <- fread("data/lake_characteristics.csv")[, .(lake=waterbody_name, A0_ha=waterbody_area_ha, zmean=avg_depth_m, zmax=max_depth_m)]
 meta <- merge(meta, lc, by="lake")
 
-h <- fread("data/Bathymetry/lakehypsometry.csv")[lakeid %in% meta$lakeid]
+h <- fread("data/lakehypsometry.csv")[lakeid %in% meta$lakeid]
 setorder(h, lakeid, depth)
 ## layer bounds. Northern lakes: `depth` = layer BOTTOM. Mendota, Monona: `depth` = layer CENTRE
 ## (0.25 = 0-0.5 m, then d-0.5 to d+0.5).
@@ -86,7 +86,7 @@ write_captions(data.table(
   file="figures/figSX_hypsography.png",
   title="Hypsographic curves of the study lakes",
   caption=paste0(
-    "Lake area at depth, from layer volume fractions (0.25-1 m layers; data/Bathymetry/lakehypsometry.csv), with area ",
+    "Lake area at depth, from layer volume fractions (0.25-1 m layers; data/lakehypsometry.csv), with area ",
     "proportional to each layer's volume fraction divided by its thickness and scaled to the lake's surface area. ",
     "(A) Absolute area (ha) for each lake, with surface area, mean and maximum depth. Northern lakes in green, ",
     "southern in red. (B) All lakes on relative axes (area / surface area against depth / maximum depth); the dashed ",

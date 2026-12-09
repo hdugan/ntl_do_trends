@@ -128,13 +128,13 @@ panel <- function(a, depths, pal, title, show_y, tile_col="white") {
     geom_vline(xintercept=mbound, color="grey15", linewidth=0.1, linetype="22") +
     scale_y_discrete(drop=FALSE) + xsc + pal +
     labs(title=title, x=NULL, y=if (show_y) "Depth" else NULL) +
-    theme_minimal(base_size=7.4) +
+    theme_minimal(base_size=8) +
     theme(panel.grid=element_blank(), plot.title=element_text(face="bold", size=8),
-          axis.text=element_text(size=6.2),
-          axis.text.x=element_text(size=5.6),   # month labels: Oct/Nov are adjacent and collide at the scaled-up size
+          axis.text=element_text(size=7), axis.title=element_text(size=8),
+          axis.text.x=element_text(size=5.6),   # month labels smaller: Oct/Nov are adjacent and collide at 7 pt
           ## compact colorbars so the four stacked legends fit beside the panels
           legend.key.height=unit(0.22,"cm"), legend.key.width=unit(0.2,"cm"),
-          legend.title=element_text(size=6.8), legend.text=element_text(size=6.2),
+          legend.title=element_text(size=8), legend.text=element_text(size=7),
           legend.spacing.y=unit(0.1,"cm"), plot.margin=margin(2,2,2,2))
 }
 
@@ -144,11 +144,13 @@ diff_agg <- function(a_old, a_new) {
   d[, .(tbin, twidth, depth, m = m_new - m_old)][!is.na(m)]
 }
 
-a_t06 <- agg_1906(t1906); a_tmd <- agg_modern(tmod); a_tdf <- diff_agg(a_t06, a_tmd)  # continuous difference, classified at plot time
+## Plate I (1906 temperature) has a single cast on 1 Nov, too sparse to show: the Nov 1-15 bin is dropped for temperature (panels A-C)
+a_t06 <- agg_1906(t1906)[tbin < 305]; a_tmd <- agg_modern(tmod)[tbin < 305]; a_tdf <- diff_agg(a_t06, a_tmd)  # continuous difference, classified at plot time
+## sat: Nov 1-15 is dropped too, because 1906 % sat needs the (single, 1 Nov) temperature cast there
 DO <- list(
   mgL = list(a06=agg_1906(o1906), amd=agg_modern(omod), pal=pal_do,  dpal=pal_odiff, thr=THRESH[["mgL"]],
              lab="DO (mg/L)", file="figures/fig04_mendota_1906_comp.png"),
-  sat = list(a06=agg_1906(s1906), amd=agg_modern(smod), pal=pal_sat, dpal=pal_satdiff, thr=THRESH[["sat"]],
+  sat = list(a06=agg_1906(s1906)[tbin < 305], amd=agg_modern(smod)[tbin < 305], pal=pal_sat, dpal=pal_satdiff, thr=THRESH[["sat"]],
              lab="DO (% sat)", file="figures/fig04_mendota_1906_comp_sat.png"))
 cat(sprintf("diff ranges -- temp %.1f to %.1f; mg/L %.1f to %.1f; %%sat %.0f to %.0f\n",
             min(a_tdf$m), max(a_tdf$m),
@@ -195,7 +197,7 @@ base_cap <- paste0(
   "(C, F; only where both eras have a value, and coloured only where the change exceeds a threshold: ",
   "temperature +/-1 deg C, DO +/-1.5 mg/L or +/-15 % sat -- Figure 2's values -- red/blue for warmer/cooler, ",
   "green/brown for more/less oxygen; all other cells very light grey). Note Figure 2 is a rate per decade, this is the total ",
-  "change across ~110 years. Dashed vertical lines mark the start of each month; labels sit mid-month (the Nov label covers Nov 1-15 only). ",
+  "change across ~110 years. Dashed vertical lines mark the start of each month; labels sit mid-month (the Nov label covers Nov 1-15 only; temperature and % saturation are not shown for Nov 1-15 because 1906 has only a single temperature cast then, and % saturation needs it). ",
   "The 1906 values are digitized from Birge and Juday (1911), Wisconsin Geological and Natural History ",
   "Survey Bulletin XXII, Plates I and II -- repeated casts at fixed depths (temperature: ", dlist(DEPTHS$temp),
   "; oxygen: ", dlist(DEPTHS$do), "). Plate II reports oxygen in cc/L, converted to mg/L (x 1.429). Each ",

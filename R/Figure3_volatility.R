@@ -11,9 +11,10 @@
 ## with the most depth bins, would dominate).
 ## Two outputs: figures/fig03_volatility.png weights every depth bin equally (main figure);
 ## figures/fig03_volatility_volume.png weights each depth bin by the lake AREA at that depth x bin thickness,
-## i.e. the share of lake VOLUME it represents (data/Bathymetry/lakehypsometry.csv), so tiles become
+## i.e. the share of lake VOLUME it represents (data/lakehypsometry.csv), so tiles become
 ## volume-weighted mean trends and dots the % of lake VOLUME in significant blocks (robustness check).
 ## Shallow, broad layers then count for more than the narrow deep hole.
+## 1-15 April is blank for the northern lakes (excluded in Figure 2; ice-timing confound), so the top bars skip that half-month.
 ## Caveat: averaging over depth lets opposite trends cancel (e.g. Crystal's surface warming and deep
 ## cooling in Sep-Oct give a pale tile) -- the dot still shows that the period is active.
 suppressMessages({library(data.table); library(ggplot2); library(patchwork); library(scales)})
@@ -37,12 +38,12 @@ w[, name := factor(name, levels=rev(ord))]           # first lake at the top of 
 ## y positions of the browning group's edges (counted from the bottom of the reversed axis)
 GRP_BREAKS <- cumsum(rev(w[, uniqueN(name), keyby=grp]$V1))[1:2] + 0.5
 
-## volume weights from data/Bathymetry/lakehypsometry.csv: hp_factor = fraction of lake volume in a layer
+## volume weights from data/lakehypsometry.csv: hp_factor = fraction of lake volume in a layer
 ## (each lake sums to 1). Two layer conventions in that file: northern lakes -- `depth` is the layer's BOTTOM
 ## (0.5 or 1 m layers); Mendota and Monona -- `depth` is the layer's CENTRE (0.25 = 0-0.5 m, then d-0.5 to d+0.5).
 ## Cumulative volume V(z) at layer bottoms is interpolated, and a cell centred on dbin with thickness dstep
 ## gets weight V(dbin + dstep/2) - V(dbin - dstep/2).
-hyp <- fread("data/Bathymetry/lakehypsometry.csv")
+hyp <- fread("data/lakehypsometry.csv")
 setorder(hyp, lakeid, depth)
 hyp[, bot := if(.BY$lakeid %in% c("ME","MO")) fifelse(depth == min(depth), 2*depth, depth + 0.5) else depth, by=lakeid]
 cumv <- hyp[, .(z=c(0, bot), V=c(0, cumsum(hp_factor))/sum(hp_factor)), by=lakeid][, .SD[!duplicated(z)], by=lakeid]
@@ -56,7 +57,10 @@ summ <- function(weighted){
   s <- x[, .(net=sum(slope*ww)/sum(ww), pct=pmin(100, 100*sum(bsig*ww)/sum(ww)),     # pmin: float rounding can give 100.0000001
              up=100*sum((bsig & bslope > 0)*ww)/sum(ww), down=100*sum((bsig & bslope < 0)*ww)/sum(ww)),
          by=.(var, name, tbin, twidth)]
-  list(s=s, top=s[, .(pct=mean(pct), up=mean(up), down=mean(down)), by=.(var, tbin, twidth)])
+  ## top bars average over lakes, but only for half-months where EVERY lake has data: Figure 2 leaves 1-15 April blank for
+  ## the northern lakes (sampling then depends on ice-off), so that half-month would otherwise be a 2-lake (southern) mean
+  nlakes <- uniqueN(s$name)
+  list(s=s, top=s[, .(pct=mean(pct), up=mean(up), down=mean(down), nl=.N), by=.(var, tbin, twidth)][nl == nlakes][, nl := NULL])
 }
 A <- summ(FALSE); B <- summ(TRUE)
 for(z in list(list("Fig 3 (fig03_volatility): each depth bin equal", A), list("Fig 3 (fig03_volatility_volume): weighted by lake volume", B))){
@@ -67,10 +71,10 @@ for(z in list(list("Fig 3 (fig03_volatility): each depth bin equal", A), list("F
 mbound <- c(91,121,152,182,213,244,274,305,320)
 xsc <- scale_x_continuous(breaks=c(106,136.5,167,197.5,228.5,259,289.5,312.5),
          labels=c("Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"), limits=c(91,320), expand=c(0,0))
-th <- theme_minimal(base_size=8.6) + theme(
+th <- theme_minimal(base_size=8) + theme(
   panel.grid=element_blank(), plot.title=element_text(face="bold", size=9.2, hjust=0.5),
   legend.position="bottom", legend.key.height=unit(0.22,"cm"), legend.key.width=unit(0.5,"cm"),
-  legend.title=element_text(size=7.4), legend.text=element_text(size=6.8), axis.text=element_text(size=7.4))
+  legend.title=element_text(size=8), legend.text=element_text(size=7), axis.text=element_text(size=7), axis.title=element_text(size=8))
 
 ## same palettes and limits as Figure 2 so the colours mean the same thing in both figures
 pal_T <- scale_fill_gradientn(colours=c("#2166ac","#4393c3","#92c5de","#d1e5f0","#f7f7f7","#fddbc7","#f4a582","#d6604d","#b2182b"),
@@ -129,7 +133,7 @@ save_fig <- function(S, ttl_T, ttl_O, sizename, outfile){
   ggsave(outfile, p, width=6.5, height=4.9, dpi=500, bg="white"); cat("wrote", outfile, "\n")
 }
 save_fig(A, "Temperature", "Dissolved oxygen", "% of depth range\nin significant blocks", "figures/fig03_volatility.png")
-save_fig(B, "Temperature, weighted by lake volume", "Dissolved oxygen, weighted by lake volume",
+save_fig(B, "Temperature", "Dissolved oxygen",
          "% of lake volume\nin significant blocks", "figures/fig03_volatility_volume.png")
 
 ## Title + caption off the PNG, into the shared captions.csv (same convention as the other fig*.R)
@@ -142,7 +146,9 @@ write_captions <- function(new_caps){
 common <- paste0(
   "Seasonal summary of the depth-by-period trends in Figure 2 (Theil-Sen slopes of seasonally ",
   "detrended residuals, 1 April-15 November; northern lakes 1981-2025, southern 1995-2025). ",
-  "Lakes are grouped as in Figure 2; the dashed box marks the northern lakes with a browning trend. ")
+  "Lakes are grouped as in Figure 2; the dashed box marks the northern lakes with a browning trend. ",
+  "As in Figure 2, 1-15 April is excluded for the northern lakes (blank tiles) because sampling then depends on ice-off, ",
+  "and the top bars therefore omit that half-month (only the two southern lakes have data). ")
 dots <- paste0("lying in a significant depth block (5 m in lakes deeper than 10 m, 2 m in lakes of 5-10 m, 1 m in ",
   "Crystal Bog; Mann-Kendall on block-mean residuals, Benjamini-Hochberg q<0.05 within each lake; as in the ",
   "block version of Figure 2). ")

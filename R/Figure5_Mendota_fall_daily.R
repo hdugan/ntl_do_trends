@@ -77,14 +77,16 @@ ga <- ggplot(tr, aes(pday, dbin, fill=slope)) +
             fill=NA, color="black", linewidth=0.7) +
   scale_fill_gradientn(colours=c("#2166ac","#4393c3","#92c5de","#d1e5f0","#f7f7f7","#fddbc7","#f4a582","#d6604d","#b2182b"),
                        limits=c(-LIM, LIM), oob=squish, breaks=c(-2,-1,0,1,2), name="Δ Temp (°C/decade)") +
-  guides(fill=guide_colourbar(title.position="top", title.hjust=0.5)) +
-  scale_x_continuous(breaks=c(1,8,15,22,31,38,45,52,62,69), labels=c("1 Sep","8","15","22","1 Oct","8","15","22","1 Nov","8"),
-                     limits=c(0.5, NDAY+0.5), expand=c(0,0)) +
+  guides(fill=guide_colourbar(title.position="left", title.vjust=0.8)) +
+  scale_x_continuous(breaks=c(8,15,22,31,38,45,52,62), labels=c("8 Sep","15","22","1 Oct","8","15","22","1 Nov"),
+                     limits=c(3.5, 67.5), expand=c(0,0)) +   # first tiles are 4 Sep (needs a 7-day running mean), last 6 Nov
   scale_y_reverse(expand=c(0,0), breaks=seq(0, 20, 5)) +
   labs(x=NULL, y="Depth (m)", tag="A",
        title=sprintf("Temperature trend by depth and day, %d–%d", min(keep), max(keep))) +
-  theme_minimal(base_size=8.6) +
-  theme(panel.grid=element_blank(), plot.title=element_text(face="bold", size=8.6), legend.position="bottom",
+  theme_minimal(base_size=8) +
+  theme(axis.text=element_text(size=7), axis.title=element_text(size=8), legend.text=element_text(size=7), legend.title=element_text(size=8),
+        axis.ticks=element_line(color="grey30", linewidth=0.3), axis.ticks.length=unit(2, "pt"),
+        panel.grid=element_blank(), plot.title=element_text(face="bold", size=8.6), legend.position="bottom",
         legend.key.width=unit(0.6,"cm"), legend.key.height=unit(0.22,"cm"), plot.tag=element_text(face="bold", size=12.3))
 
 ## ---- panel B: buoy turnover dates ----------------------------------------------------------------
@@ -106,11 +108,12 @@ gb <- ggplot(to, aes(year, turn)) +
                      limits=c(274, 314)) +
   scale_x_continuous(breaks=seq(2010, 2025, 5)) +
   labs(x=NULL, y=NULL, tag="B", title="Fall turnover date") +
-  theme_minimal(base_size=8.6) +
-  theme(panel.grid.minor=element_blank(), plot.title=element_text(face="bold", size=8.6),
+  theme_minimal(base_size=8) +
+  theme(axis.text=element_text(size=7), axis.title=element_text(size=8),
+        panel.grid.minor=element_blank(), plot.title=element_text(face="bold", size=8.6),
         plot.tag=element_text(face="bold", size=12.3))
 g <- ga + gb + plot_layout(widths=c(2.6, 1))
-ggsave("figures/fig05_Mendota_fall_daily.png", g, width=6.5, height=3.4, dpi=500, bg="white")
+ggsave("figures/fig05_Mendota_fall_daily.png", g, width=6.5, height=3.0, dpi=500, bg="white")
 cat("wrote figures/fig05_Mendota_fall_daily.png\n")
 
 write_captions <- function(new_caps){
@@ -122,7 +125,7 @@ write_captions(data.table(
   file="figures/fig05_Mendota_fall_daily.png",
   title="Lake Mendota autumn warming and fall turnover from the buoy record",
   caption=paste0(
-    "(A) Theil-Sen trend in water temperature (°C per decade) for each day and 1-m depth, 1 September-9 November, ",
+    "(A) Theil-Sen trend in water temperature (°C per decade) for each day and 1-m depth, 4 September-6 November (the first and last days with enough smoothed data), ",
     "from the Lake Mendota buoy (EDI knb-lter-ntl.130; flagged values removed). Daily profiles were gap-filled by linear ",
     "interpolation over depth and smoothed with a centred 7-day running mean before fitting trends. Only autumns with ",
     "data on at least 75% of days are used (", length(keep), " years, ", min(keep), "-", max(keep), "), so the same years ",

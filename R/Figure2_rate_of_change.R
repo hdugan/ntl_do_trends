@@ -4,7 +4,7 @@
 ## Trout Bog, Crystal Bog), and southern lakes (Mendota, Monona); descending max depth within a group.
 ## Input: data/profiles_clean.csv (from 02_clean_profiles.R): NTL-LTER profiles (EDI knb-lter-ntl.29)
 ##   plus, for Mendota only, extra 2006-2019 MEMO casts (EDI knb-lter-ntl.415; NTL wins on shared
-##   days). Window Apr 1 - Nov 15; Crystal 2012-2013 excluded (whole-lake mixing experiment).
+##   days). Window Apr 1 - Nov 15 (northern lakes: Apr 16 - Nov 15, see below); Crystal 2012-2013 excluded (whole-lake mixing experiment).
 ##   Run FigureSX_clarity_trends.R first (supplies the DOC/Secchi arrows beside each lake name).
 ## Method, per lake x variable (wtemp, o2, o2sat):
 ##   - each cast interpolated to depth bins (1 m; 0.5 m for lakes < 10 m deep) in half-month bins
@@ -37,6 +37,15 @@ meta <- meta[!lakeid %in% c("FI","WI")]
 prof <- fread("data/profiles_clean.csv")[lakeid %in% meta$lakeid]
 prof[, `:=`(date=as.Date(sampledate), doy=yday(as.Date(sampledate)), year=year4)]
 prof <- prof[doy>=91 & doy<=319 & !(lakeid=="CR" & year %in% c(2012,2013))]  # Apr 1 - Nov 15
+## 1-15 April (the first half-month bin, doy 91-105) is EXCLUDED FOR THE NORTHERN LAKES. Whether those lakes can be
+## sampled then depends on the ice: casts are rarely taken under ice within ~2 weeks of ice-off and resume ~1 week after
+## it, so early-April casts come almost entirely from early-ice-off years (in 2015-2025 only 2021 and 2024 have any),
+## which confounds a trend with sampling timing (see Statistics_Ice.R). The cells are left blank for those lakes.
+NORTH_IDS  <- meta[region=="Northern", lakeid]
+APR_CUTOFF <- 106                                                    # first day of the second half-month bin
+n_apr <- prof[lakeid %in% NORTH_IDS & doy < APR_CUTOFF, .N]
+prof <- prof[!(lakeid %in% NORTH_IDS & doy < APR_CUTOFF)]
+cat(sprintf("northern lakes: %d profile rows from 1-15 Apr excluded (ice-timing confound)\n", n_apr))
 
 ## ANOXIC FLOOR: DO below 0.5 mg/L is set to 0 (and o2sat to 0). Near-zero readings in anoxic water
 ## depend on sensor zero/offset and on how values were recorded (e.g. early NTL values in 0.1 mg/L
@@ -230,11 +239,10 @@ xsc <- scale_x_continuous(breaks=c(106,136.5,167,197.5,228.5,259,289.5,312.5),
 th <- theme_minimal(base_size=8) + theme(
   panel.grid=element_blank(), panel.spacing=unit(0.25,"lines"), plot.margin=margin(1, 3, 1, 3),
   legend.position="bottom", legend.key.width=unit(0.5,"cm"), legend.key.height=unit(0.22,"cm"),
-  legend.title=element_text(size=8), plot.title=element_text(face="bold",size=11.7),
+  legend.title=element_text(size=8), legend.title.position="top", legend.text=element_text(size=7), plot.title=element_text(face="bold",size=11.7),
   plot.subtitle=element_text(face="bold", size=8, color="grey30"),
-  axis.text=element_text(size=6.2), axis.text.x=element_text(size=7.4),
-  axis.title.y=element_text(size=9.2),
-  strip.text.y.right=element_markdown(angle=0, hjust=0, size=6.2, lineheight=1.2))
+  axis.text=element_text(size=7), axis.title=element_text(size=8),
+  strip.text.y.right=element_markdown(angle=0, hjust=0, size=7, lineheight=1.2))
 
 block <- function(gg, vv, pal, right, ttl, sub, mode="cell"){
   d <- w[grp==gg & var==vv]
@@ -290,7 +298,7 @@ make_fig <- function(dovar, dopal, dolab, subtitle, outfile, mode="cell"){
 }
 
 yrs <- range(prof$year)
-base <- sprintf("April–mid-November. Theil-Sen slope per DECADE over the full %d–%d record (not a two-era difference): every year contributes, so a steady ramp and a step change are no longer confounded.\nCells are hatched where the trend is NOT significant after Benjamini-Hochberg FDR correction (per lake, across all its depth/time/variable cells; Mann-Kendall q<0.05); plain cells are significant. Blank = fewer than %d years or <%d-year span, too little to fit a trend.\nValues are trends in the seasonally-detrended residual, so drift in which days of a fortnight got sampled cannot masquerade as a trend. DO below 0.5 mg/L is set to 0 (anoxic) so that drift in near-zero sensor readings cannot either.\nBeside each lake name: n = number of profiles used, and full-record trend in surface DOC and in Secchi depth over the same window — brown ↑ rising, blue ↓ falling, grey ✕ no significant trend (Mann-Kendall p<0.05).",
+base <- sprintf("April–mid-November (northern lakes: 16 April–mid-November; 1–15 April is excluded because sampling then depends on ice-off, so those casts come mostly from early-ice years and confound a trend with sampling timing). Theil-Sen slope per DECADE over the full %d–%d record (not a two-era difference): every year contributes, so a steady ramp and a step change are no longer confounded.\nCells are hatched where the trend is NOT significant after Benjamini-Hochberg FDR correction (per lake, across all its depth/time/variable cells; Mann-Kendall q<0.05); plain cells are significant. Blank = fewer than %d years or <%d-year span, too little to fit a trend.\nValues are trends in the seasonally-detrended residual, so drift in which days of a fortnight got sampled cannot masquerade as a trend. DO below 0.5 mg/L is set to 0 (anoxic) so that drift in near-zero sensor readings cannot either.\nBeside each lake name: n = number of profiles used, and full-record trend in surface DOC and in Secchi depth over the same window — brown ↑ rising, blue ↓ falling, grey ✕ no significant trend (Mann-Kendall p<0.05).",
    yrs[1], yrs[2], MIN_YR_TREND, MIN_SPAN)
 make_fig("o2",    pal_O,    "Trend in dissolved oxygen (mg/L)",
   paste0(base, "\nOxygen trends are strongly skewed negative — deep water is losing O₂ across nearly every lake, while surface/metalimnetic waters hold steadier."), "figures/fig02_rate_mgL.png")
@@ -299,7 +307,7 @@ make_fig("o2sat", pal_Osat, "Trend in dissolved oxygen (% sat)",
 
 ## block-significance versions: same colours, boxes around significant depth blocks instead of hatching
 OUTDIR <- if(exists("OUTDIR_OVERRIDE")) OUTDIR_OVERRIDE else "figures"
-bbase <- sprintf(paste0("April–mid-November. Colours: Theil-Sen slope per DECADE over the full %d–%d record for each depth x half-month cell ",
+bbase <- sprintf(paste0("April–mid-November (northern lakes: 16 April–mid-November; 1–15 April is excluded because sampling then depends on ice-off, so those casts come mostly from early-ice years and confound a trend with sampling timing). Colours: Theil-Sen slope per DECADE over the full %d–%d record for each depth x half-month cell ",
   "(trend in the seasonally-detrended residual; DO < 0.5 mg/L set to 0 as anoxic). Significance is tested on depth BLOCKS within each half-month -- %d m in lakes deeper than ",
   "10 m, 2 m in lakes of 5-10 m, 1 m in Crystal Bog -- using each year's block-mean residual (Mann-Kendall, Benjamini-Hochberg q<0.05 per lake ",
   "across all its block tests); significant blocks are outlined in black. Blank = fewer than %d years or <%d-year span.\n",

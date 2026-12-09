@@ -149,11 +149,10 @@ pal <- setNames(c("#2b6a3d","#6a4c93","#1f6f9e"), lv)
 th <- theme_minimal(base_size=8) + theme(
   panel.grid.minor=element_blank(), panel.spacing=unit(0.4,"lines"),
   legend.position="bottom", legend.key.width=unit(0.5,"cm"), legend.key.height=unit(0.22,"cm"),
-  legend.title=element_text(size=8), plot.title=element_text(face="bold",size=11.5),
+  legend.title=element_text(size=8), legend.text=element_text(size=7), plot.title=element_text(face="bold",size=11.5),
   plot.subtitle=element_text(face="bold", size=8, color="grey30"),
-  axis.text=element_text(size=6.2), axis.text.x=element_text(size=7.4),
-  axis.title.y=element_text(size=9.2),
-  strip.text=element_markdown(size=6.2, lineheight=1.2))
+  axis.text=element_text(size=7), axis.title=element_text(size=8),
+  strip.text=element_markdown(size=7, lineheight=1.2))
 
 g <- ggplot(dat, aes(year, darkness, color=metric)) +
   geom_hline(yintercept=0, color="grey80", linewidth=0.3) +
@@ -178,12 +177,13 @@ write_captions <- function(new_caps){
   cat("wrote", path, "\n")
 }
 caption <- paste0(
-  "June-September, standardized trends: each lake's own annual series is centred on its own MEDIAN and scaled by its own MAD (median absolute deviation, ",
-  "robust to outliers), then oriented so POSITIVE = DARKER for every metric (Secchi is sign-flipped since low Secchi = dark water) -- this puts metrics in ",
-  "different raw units, and lakes with only 2 of the 3 available, on one shared, fixed axis. Northern lakes (7): Kd (light extinction), DOC, and Secchi ",
-  "(secview). Southern lakes (2): DOC and Secchi (secnview) only -- southern PAR profiles only start in 2019 (too short to trend).\n",
-  "Each point is the annual MEDIAN across sampling dates; lake-years with <3 sampling dates are dropped.\n",
-  "Solid trend = significant (Theil-Sen slope / Mann-Kendall p<0.05); dashed = not significant. Labels: slope in MAD/decade (*<0.05 **<0.01 ***<0.001). ",
-  "Crystal 2012-13 excluded (whole-lake mixing experiment). Surface DOC from 2 to 15 June 2023 is excluded as bad data (implausibly high values in the southern lakes). Full trend table with p-values: figures/figSX_clarity_trends_table.csv.")
+  "Standardized trends in water clarity (June-September) in the nine study lakes. For each lake, the annual median of each clarity metric is centred on the ",
+  "lake's median and scaled by its median absolute deviation (MAD), and oriented so that positive values indicate darker water (Secchi depth is sign-reversed), ",
+  "which places metrics with different units on one axis. Metrics are the light extinction coefficient (Kd), dissolved organic carbon (DOC) and Secchi depth ",
+  "for the northern lakes, and DOC and Secchi depth for the southern lakes (Mendota and Monona), where photosynthetically active radiation profiles begin too ",
+  "recently to evaluate trends. Points are annual medians across sampling dates (years with fewer than three sampling dates excluded). Lines are Theil-Sen ",
+  "trends, solid where the Mann-Kendall test indicated a significant trend (p < 0.05) and dashed otherwise; the value above each panel is the slope in MAD per ",
+  "decade (*, p < 0.05; **, p < 0.01; ***, p < 0.001). Crystal Lake 2012-2013 are excluded (whole-lake mixing experiment), as are surface DOC values from ",
+  "2 to 15 June 2023 (implausibly high values).")
 write_captions(data.table(file="figures/figSX_clarity_trends.png",
   title="Standardized water-clarity trends across Wisconsin's lakes", caption=caption))
