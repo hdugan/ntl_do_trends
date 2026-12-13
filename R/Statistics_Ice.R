@@ -10,50 +10,54 @@
 ##      and surface temperature under ice vs after ice-off. Sampling is dictated by ice state, so
 ##      cast-based April 1-15 statistics are skewed toward early-ice years; use the ice-off dates in
 ##      sections 1-3 (not cast counts) for how often the lake is ice-free.
-## "Days after 1 Apr" (a1) is used instead of day-of-year so leap years don't shift the scale.
+## Ice-off is expressed as day of year (doy, days since 1 January). Calendar-date thresholds (1, 8, 15, 30 April) are
+## converted to day of year for each year, so leap years do not shift them. "a1" (days after 1 April) is kept only
+## for the figure, whose axes are labelled by calendar date.
 suppressMessages({library(data.table); library(ggplot2); library(patchwork)})
 
 EARLY <- 1982:1999; LATE <- 2015:2025
-lab  <- function(x) format(as.Date("2001-04-01") + x, "%b %d")       # a1 -> "Apr 22"
+lab  <- function(x) format(as.Date("2001-01-01") + round(x) - 1, "%b %d")   # doy -> "Apr 22" (non-leap-year calendar)
+md_doy <- function(year, md) yday(as.Date(sprintf("%d-%s", year, md)))        # day of year of a calendar date in a given year
 sen  <- function(y, x) { i <- combn(length(y), 2); median((y[i[2, ]] - y[i[1, ]]) / (x[i[2, ]] - x[i[1, ]])) }
 mkp  <- function(x, y) suppressWarnings(cor.test(x, y, method="kendall")$p.value)
 per  <- function(y) fcase(y %in% EARLY, "1982-1999", y %in% LATE, "2015-2025", default="2000-2014")
 
 ice <- fread("data/ntl32_v10.csv")
 ice <- ice[!is.na(ice_off)]
-ice[, a1 := as.integer(ice_off - as.IDate(sprintf("%d-04-01", year)))]   # 0 = 1 Apr
+ice[, doy := yday(ice_off)]
+ice[, a1 := as.integer(ice_off - as.IDate(sprintf("%d-04-01", year)))]   # 0 = 1 Apr (figure only)
 E <- ice[year %in% EARLY]; L <- ice[year %in% LATE]
 cat(sprintf("%d lake-years, %d lakes, %d-%d\n", nrow(ice), uniqueN(ice$lakeid), min(ice$year), max(ice$year)))
 
 ## ---- 1. median and trend -------------------------------------------------------------------------
 cat("\n== 1. Ice-off date ==\n")
-cat(sprintf("Median ice-off, all lake-years: %s\n", lab(median(ice$a1))))
-print(ice[, .(n=.N, median=lab(median(a1)),
-              slope_d_per_decade=round(10*sen(a1, year), 2), p=round(mkp(year, a1), 3)), by=lakeid][order(lakeid)])
-ann <- ice[, .(a1=mean(a1)), by=year][order(year)]
-cat(sprintf("Lake-mean ice-off trend: %+.2f d/decade, Mann-Kendall p=%.3f\n", 10*sen(ann$a1, ann$year), mkp(ann$year, ann$a1)))
+cat(sprintf("Median ice-off, all lake-years: %s\n", lab(median(ice$doy))))
+print(ice[, .(n=.N, median=lab(median(doy)),
+              slope_d_per_decade=round(10*sen(doy, year), 2), p=round(mkp(year, doy), 3)), by=lakeid][order(lakeid)])
+ann <- ice[, .(doy=mean(doy)), by=year][order(year)]
+cat(sprintf("Lake-mean ice-off trend: %+.2f d/decade, Mann-Kendall p=%.3f\n", 10*sen(ann$doy, ann$year), mkp(ann$year, ann$doy)))
 
 ## ---- 2. distribution, early vs late --------------------------------------------------------------
 cat(sprintf("\n== 2. Distribution, %d-%d vs %d-%d ==\n", min(EARLY), max(EARLY), min(LATE), max(LATE)))
 q <- c(.1, .25, .5, .75, .9)
-print(data.table(quantile=q, early=lab(quantile(E$a1, q, type=1)), late=lab(quantile(L$a1, q, type=1))))
-cat(sprintf("SD %.1f -> %.1f d;  IQR %.0f -> %.0f d\n", sd(E$a1), sd(L$a1), IQR(E$a1), IQR(L$a1)))
-cat(sprintf("Ice-off before 1 Apr: %.0f%% -> %.0f%%\n", 100*mean(E$a1 < 0),  100*mean(L$a1 < 0)))
-cat(sprintf("Ice-off by 8 Apr:     %.0f%% -> %.0f%%\n", 100*mean(E$a1 <= 7), 100*mean(L$a1 <= 7)))
-cat(sprintf("Ice-off by 15 Apr:    %.0f%% -> %.0f%%\n", 100*mean(E$a1 <= 14), 100*mean(L$a1 <= 14)))
-cat(sprintf("Ice-off after 30 Apr: %.0f%% -> %.0f%%\n", 100*mean(E$a1 > 29), 100*mean(L$a1 > 29)))
+print(data.table(quantile=q, early=lab(quantile(E$doy, q, type=1)), late=lab(quantile(L$doy, q, type=1))))
+cat(sprintf("SD %.1f -> %.1f d;  IQR %.0f -> %.0f d\n", sd(E$doy), sd(L$doy), IQR(E$doy), IQR(L$doy)))
+cat(sprintf("Ice-off before 1 Apr: %.0f%% -> %.0f%%\n", 100*mean(E$doy < md_doy(E$year, "04-01")),  100*mean(L$doy < md_doy(L$year, "04-01"))))
+cat(sprintf("Ice-off by 8 Apr:     %.0f%% -> %.0f%%\n", 100*mean(E$doy <= md_doy(E$year, "04-08")), 100*mean(L$doy <= md_doy(L$year, "04-08"))))
+cat(sprintf("Ice-off by 15 Apr:    %.0f%% -> %.0f%%\n", 100*mean(E$doy <= md_doy(E$year, "04-15")), 100*mean(L$doy <= md_doy(L$year, "04-15"))))
+cat(sprintf("Ice-off after 30 Apr: %.0f%% -> %.0f%%\n", 100*mean(E$doy > md_doy(E$year, "04-30")), 100*mean(L$doy > md_doy(L$year, "04-30"))))
 cat(sprintf("Kolmogorov-Smirnov p=%.3f;  Wilcoxon p=%.3f\n",
-            suppressWarnings(ks.test(E$a1, L$a1)$p.value), suppressWarnings(wilcox.test(E$a1, L$a1)$p.value)))
-ym <- ice[, .(m=mean(a1)), by=year]
+            suppressWarnings(ks.test(E$doy, L$doy)$p.value), suppressWarnings(wilcox.test(E$doy, L$doy)$p.value)))
+ym <- ice[, .(m=mean(a1)), by=year]   # days after 1 Apr (calendar offset): "m < 10" = before 11 April
 cat("Years with lake-mean ice-off before 11 Apr:", paste(ym[m < 10, year], collapse=", "), "\n")
 
 ## ---- 3. share of 1-15 April that is ice-free ------------------------------------------------------
 ## A lake-day (1..15 Apr) is ice-free if it falls on/after that lake-year's ice-off date.
 cat("\n== 3. Share of 1-15 April lake-days that are ice-free ==\n")
-free <- function(x) 100 * mean(outer(x, 0:14, "<="))
-print(ice[, .(lake_years=.N, pct_ice_free=round(free(a1), 1)), by=.(period=per(year))][order(period)])
-print(ice[, .(early=round(free(a1[year %in% EARLY]), 1), late=round(free(a1[year %in% LATE]), 1)), by=lakeid][order(lakeid)])
-py <- ice[, .(p=free(a1)), by=year][order(year)]
+free <- function(doy, year) 100 * mean(outer(doy - md_doy(year, "04-01"), 0:14, "<="))   # share of 1-15 Apr lake-days on/after ice-off
+print(ice[, .(lake_years=.N, pct_ice_free=round(free(doy, year), 1)), by=.(period=per(year))][order(period)])
+print(ice[, .(early=round(free(doy[year %in% EARLY], year[year %in% EARLY]), 1), late=round(free(doy[year %in% LATE], year[year %in% LATE]), 1)), by=lakeid][order(lakeid)])
+py <- ice[, .(p=free(doy, year)), by=year][order(year)]
 cat(sprintf("Trend in annual 1-15 Apr ice-free share: %+.1f pct pts/decade, p=%.3f\n", 10*sen(py$p, py$year), mkp(py$year, py$p)))
 
 ## ---- 4. sampling vs ice ---------------------------------------------------------------------------
@@ -76,8 +80,8 @@ a[, period := per(year)]
 cat("\n1-15 Apr visits by period:\n")
 print(merge(a[, .(visits=.N, lake_years_sampled=uniqueN(paste(lakeid, year)), pct_after_ice_off=round(100*mean(rel >= 0))), by=period],
             ice[, .(lake_years_total=.N), by=.(period=per(year))], by="period")[order(period)])
-ally <- ice[, .(m=mean(a1)), by=year][, has_visit := year %in% a$year]
-cat("\nMean ice-off (days after 1 Apr) in years with vs without any 1-15 Apr visit:\n")
+ally <- ice[, .(m=mean(doy)), by=year][, has_visit := year %in% a$year]
+cat("\nMean ice-off (day of year) in years with vs without any 1-15 Apr visit:\n")
 print(ally[, .(n_years=.N, mean_ice_off=round(mean(m), 1), as_date=lab(mean(m))), by=has_visit])
 cat(sprintf("Years in %d-%d with 1-15 Apr visits: %s\n", min(LATE), max(LATE), paste(ally[year %in% LATE & has_visit, year], collapse=", ")))
 
@@ -185,20 +189,20 @@ cat("wrote", path, "\n")
 cat("\n== 6. Southern lakes ice-off trend ==\n")
 sice <- fread("data/ntl33_v14.csv")[!is.na(ice_off) & lakeid %in% c("ME", "MO")]
 sice[, year := as.integer(format(ice_off, "%Y"))]                      # year in which ice-off occurs
-sice[, a1 := as.integer(ice_off - as.IDate(sprintf("%d-04-01", year)))]   # 0 = 1 Apr
+sice[, doy := yday(ice_off)]
 SSTART <- c(ME=1995L, MO=1995L)                                        # first year of profile data (profiles_clean.csv)
-trend_tab <- function(d) d[, .(n=.N, first=min(year), last=max(year), median=lab(median(a1)),
-                               slope_d_per_decade=round(10*sen(a1, year), 2), p=round(mkp(year, a1), 3)), by=lakeid][order(lakeid)]
+trend_tab <- function(d) d[, .(n=.N, first=min(year), last=max(year), median=lab(median(doy)),
+                               slope_d_per_decade=round(10*sen(doy, year), 2), p=round(mkp(year, doy), 3)), by=lakeid][order(lakeid)]
 cat("Full record:\n");  print(trend_tab(sice))
 sw <- sice[year >= SSTART[lakeid] & year <= 2025]
 cat("\nProfile-data years (1995-2025):\n");  print(trend_tab(sw))
-sann <- sw[, .(a1=mean(a1), n=.N), by=year][n == length(SSTART)][order(year)]   # years with all 3 lakes
+sann <- sw[, .(doy=mean(doy), n=.N), by=year][n == length(SSTART)][order(year)]   # years with all 3 lakes
 cat(sprintf("\nSouthern lake-mean ice-off, %d-%d (%d years with both lakes): %+.2f d/decade, Mann-Kendall p=%.3f\n",
-            min(sann$year), max(sann$year), nrow(sann), 10*sen(sann$a1, sann$year), mkp(sann$year, sann$a1)))
+            min(sann$year), max(sann$year), nrow(sann), 10*sen(sann$doy, sann$year), mkp(sann$year, sann$doy)))
 SE <- sw[year %in% 1995:2005]; SL <- sw[year %in% LATE]
 cat(sprintf("Median ice-off 1995-2005 vs %d-%d: %s -> %s;  SD %.1f -> %.1f d;  Wilcoxon p=%.3f, KS p=%.3f\n",
-            min(LATE), max(LATE), lab(median(SE$a1)), lab(median(SL$a1)), sd(SE$a1), sd(SL$a1),
-            suppressWarnings(wilcox.test(SE$a1, SL$a1)$p.value), suppressWarnings(ks.test(SE$a1, SL$a1)$p.value)))
+            min(LATE), max(LATE), lab(median(SE$doy)), lab(median(SL$doy)), sd(SE$doy), sd(SL$doy),
+            suppressWarnings(wilcox.test(SE$doy, SL$doy)$p.value), suppressWarnings(ks.test(SE$doy, SL$doy)$p.value)))
 
 ## ---- 7. Trout Lake (TR): same windows as section 6 ------------------------------------------------------------
 ## ntl32_v10 starts in 1982, so the full record is 1982-2025; also 1995-2025 to match Mendota/Monona.
@@ -208,5 +212,5 @@ cat("Full record vs 1995-2025:\n")
 print(rbind(cbind(window="Full record", trend_tab(tr)), cbind(window="1995-2025", trend_tab(tr[year >= 1995]))))
 TE <- tr[year %in% 1995:2005]; TL <- tr[year %in% LATE]
 cat(sprintf("Median ice-off 1995-2005 vs %d-%d: %s -> %s;  SD %.1f -> %.1f d;  Wilcoxon p=%.3f, KS p=%.3f\n",
-            min(LATE), max(LATE), lab(median(TE$a1)), lab(median(TL$a1)), sd(TE$a1), sd(TL$a1),
-            suppressWarnings(wilcox.test(TE$a1, TL$a1)$p.value), suppressWarnings(ks.test(TE$a1, TL$a1)$p.value)))
+            min(LATE), max(LATE), lab(median(TE$doy)), lab(median(TL$doy)), sd(TE$doy), sd(TL$doy),
+            suppressWarnings(wilcox.test(TE$doy, TL$doy)$p.value), suppressWarnings(ks.test(TE$doy, TL$doy)$p.value)))
