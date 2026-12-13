@@ -1,7 +1,7 @@
 ## FigureSX_thermocline_trends.R: long-term TRENDS in thermocline depth and center of buoyancy.
 ## Companion to FigureSX_thermocline.R (which only draws the seasonal curves by decade).
 ## Input: data/profiles_clean.csv (from 02_clean_profiles.R).
-## Per cast (same eligibility rule as FigureSX_thermocline.R and TableS2_ZoneTrends.R):
+## Per cast (same eligibility rule as FigureSX_thermocline.R):
 ##   - the cast must resolve a metalimnion (rLakeAnalyzer::meta.depths top AND bottom) and be positively
 ##     stratified (surface warmer than bottom); otherwise it has no thermocline and is skipped
 ##   - thermocline depth = rLakeAnalyzer::thermo.depth (depth of the steepest density gradient)

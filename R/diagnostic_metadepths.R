@@ -1,5 +1,5 @@
 ## diagnostic_metadepths.R: sanity-check plot for the rLakeAnalyzer::meta.depths() thermocline
-## detection used in TableS2_ZoneTrends.R. Faceted temperature-depth profiles for one lake/year,
+## detection used in FigureSX_thermocline.R and FigureSX_thermocline_trends.R. Faceted temperature-depth profiles for one lake/year,
 ## each panel with dashed lines at that cast's own metalimnion top/bottom (or none drawn if the
 ## cast was classified as isothermal/mixed).
 suppressMessages({library(data.table); library(ggplot2); library(rLakeAnalyzer)})
@@ -10,7 +10,7 @@ YEAR <- 2024
 prof <- fread("data/profiles_clean.csv")[lakeid==LAKE & year4==YEAR & !is.na(wtemp)]
 prof[, date := as.Date(sampledate)]
 
-## same per-cast thermocline calc as TableS2_ZoneTrends.R
+## same per-cast thermocline calc as FigureSX_thermocline.R
 strat <- prof[, {
   o <- order(depth); dd <- depth[o]; ww <- wtemp[o]
   keep <- !duplicated(dd)

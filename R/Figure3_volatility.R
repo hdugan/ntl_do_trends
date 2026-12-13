@@ -167,7 +167,7 @@ write_captions(rbind(
   data.table(file="figures/fig03_volatility_volume.png",
     title="Seasonal summary of trends weighted by lake volume",
     caption=paste0("As Figure 3, but with each depth bin weighted by its share of lake volume (lake area at ",
-      "that depth times bin thickness, from layer volume fractions in lake hypsometry; Fig. SX hypsography), so ",
+      "that depth times bin thickness, from layer volume fractions in lake hypsometry), so ",
       "shallow, broad layers count for more than the narrow deep basin. ", common,
       "Tiles: volume-weighted mean trend for each lake and half-month period. Dots: percentage of lake volume ",
       dots, bars, tail_txt))))

@@ -2,8 +2,8 @@
 ## one panel per lake. Writes two figures: figSX_thermocline.png (rLakeAnalyzer::thermo.depth, depth of
 ## the steepest density gradient) and figSX_centerbuoyancy.png (rLakeAnalyzer::center.buoyancy, the
 ## buoyancy-frequency-weighted mean depth -- smoother, ~20-40% less cast-to-cast noise in most lakes).
-## Both metrics are computed per cast using the same eligibility rule as
-## TableS2_ZoneTrends.R: the cast must have a resolved metalimnion
+## Both metrics are computed per cast with one eligibility rule (shared with FigureSX_thermocline_trends.R):
+## the cast must have a resolved metalimnion
 ## (meta.depths top AND bottom) and be positively stratified (surface warmer than bottom); other
 ## casts have no thermocline. April 1-October 31, Crystal Lake 2012-2013 excluded.
 ## Each year is one thin line (day of year on x); colour = the four decade groups and palette of

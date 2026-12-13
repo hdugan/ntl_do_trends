@@ -37,7 +37,7 @@ These were added by hand and are tracked in `data/`:
 |---|---|
 | `data/ntl32_v10.csv` | NTL-LTER ice phenology, northern lakes (ice-off per lake x year, 1982-2025) |
 | `data/ntl33_v14.csv` | Madison-lakes ice phenology (from the 1850s; to 2026) |
-| `data/lakehypsometry.csv` | Fraction of lake volume per depth layer (`hp_factor`); weights depth bins by volume in Figure 3 and drives the hypsography figure |
+| `data/lakehypsometry.csv` | Fraction of lake volume per depth layer (`hp_factor`); weights depth bins by volume in Figure 3 |
 | `data/Buoy/ntl130_1_v14.csv`, `ntl130_daily_2026.csv` | Lake Mendota buoy (EDI knb-lter-ntl.130), daily means, 2006-2025 plus 2026 |
 | `data/Juday/` | 1906 Lake Mendota temperature and DO digitized from Birge & Juday (1911) Plates I and II, plus the plate images and a redrawn check |
 | `data/MEMO/` | Extra Mendota casts (MEMO, EDI knb-lter-ntl.415) merged into the Mendota profile record |
@@ -62,7 +62,6 @@ which is not yet included in the repository.
 |---|---|---|
 | `Statistics_Ice.R` | `figSX_ice_april_temp.png` (+ console statistics) | Ice-off statistics: (1) median and trend per northern lake; (2) early (1982-1999) vs late (2015-2025) distribution; (3) share of 1-15 April lake-days ice-free; (4) sampling vs ice, including how close casts are to ice-off; (5) the figure of ice-off timing and 1-15 April temperature and O2 saturation vs ice state; (6) Mendota and Monona ice-off trends (1995-2025 and 1995-2005 vs 2015-2025, plus the full record); (7) Trout Lake. Statistics for the text are printed to the console, not saved |
 | `FigureSX_clarity_trends.R` | `figSX_clarity_trends.png`, `figSX_clarity_trends_table.csv` | Standardized (robust z-score, median/MAD) trends in Kd (northern lakes only), DOC and Secchi depth. CDOM colour is not used. The table holds lake x metric slopes and p-values and feeds Figure 2 |
-| `FigureSX_hypsography.R` | `figSX_hypsography.png` | Hypsographic curves from `data/lakehypsometry.csv`: (A) area vs depth per lake; (B) relative axes for all lakes |
 | `FigureSX_regressiondemo.R` | `figSX_regressiondemo.png` | Simulated example (not lake data) of why the seasonal curve is removed before testing for trends: sampling date drifts across a steep seasonal curve and produces a false trend |
 | `FigureSX_Mendota_turnover.R` | `figSX_Mendota_turnover.png`, `figSX_Mendota_turnover.csv` | Mendota fall turnover dated each year (bottom 18-20 m minus surface 0-2 m density difference < 0.3 kg/m3 and staying below for 30 days), from the buoy and from profiles |
 | `FigureSX_do_heatmaps.R` | `figSX_northern_do/sat.png`, `figSX_southern_do/sat.png` | DO depth x time heatmaps, northern vs southern lakes |
@@ -70,12 +69,13 @@ which is not yet included in the repository.
 | `FigureSX_chl_profiles.R` | `figSX_chl_profiles.png` | August chlorophyll profile, 1995-2005 vs 2016-2025, four northern lakes |
 | `FigureSX_habitability.R` | `figSX_habitability.png` | Median DO vs a 3 mg/L habitat threshold, baseline (pre-2016) vs recent (2016-2025), by depth x half-month |
 | `FigureSX_thermocline.R` | `figSX_thermocline.png`, `figSX_centerbuoyancy.png` | Thermocline depth and center of buoyancy through the season, one line per year coloured by decade |
+| `FigureSX_thermocline_trends.R` | `figSX_thermocline_trends.png` (+ `.csv`) | Trends in thermocline depth and center of buoyancy by half-month and June-August (Theil-Sen, Mann-Kendall, Benjamini-Hochberg per lake) |
+| `FigureSX_southern_strat_onset.R` | `figSX_southern_strat_onset.png` (+ `.csv`), `figSX_southern_strat_thresholds.png` | Onset of stratification in Mendota and Monona with Monte Carlo uncertainty; spring density-gradient curves, 1995-2009 vs 2010-2025. Reads ice-off dates and Mendota buoy data |
 | `FigureSX_surface_temp.R` | `figSX_surface_temp.png` | Surface temperature by month, boxplots by lake |
 | `FigureSX_temp_spread.R` | `figSX_temp_spread.png` | 5th-95th percentile range of surface and bottom temperature by month and lake |
 | `FigureSX_BM_o2sat.R` | `figSX_BM_o2sat_1996-05.png` (+ legend) | Big Muskellunge DO % saturation panel |
 | `TableS1_Characteristics.R` | `tables/TableS1_Characteristics.tex` | Static lake characteristics from EDI 434 (`data/lake_characteristics.csv`) as a LaTeX table |
-| `TableS2_ZoneTrends.R` | `tables/TableS2_ZoneTrends.tex` (+ `.csv`) | Trends by thermal zone (spring mixing, epilimnion, metalimnion, hypolimnion, fall turnover; classified per cast with `rLakeAnalyzer::meta.depths`) instead of fixed depths. Mann-Kendall, Benjamini-Hochberg per lake. Reads `data/profiles_clean.csv` |
-| `diagnostic_metadepths.R` | `figures/diagnostics/diag_<lake>_<year>_metadepths.png` | Checks the thermal-zone classification used by Table S2 (edit `LAKE` / `YEAR` at the top) |
+| `diagnostic_metadepths.R` | `figures/diagnostics/diag_<lake>_<year>_metadepths.png` | Checks the per-cast thermocline detection used by the thermocline figures (edit `LAKE` / `YEAR` at the top) |
 
 `00_pull_data.R` and `02_clean_profiles.R` write no figures. `01_plot_profiles.R` writes
 `figures/diagnostics/diag_<lake>_<bin>_profiles.png`.
