@@ -3,7 +3,7 @@
 ## Reads figures/fig02_cell_trends.csv and figures/fig02_block_trends.csv -- run Figure2_rate_of_change.R first.
 ##
 ## For each lake x half-month period, collapsing over depth:
-##   tile fill = mean Theil-Sen slope across that lake's depth bins (signed; degC or mg/L per decade)
+##   tile fill = mean Theil-Sen slope across that lake's depth bins (signed; degC or % saturation per decade)
 ##   dot size  = % of that lake's depth bins lying in a SIGNIFICANT DEPTH BLOCK (the block test of the
 ##               fig02_rate_block_*.png versions: BH q<0.05 per lake), so Figures 2 and 3 agree
 ## Top bars: that same %, split into significant INCREASING blocks (above 0) and DECREASING blocks
@@ -21,10 +21,10 @@ suppressMessages({library(data.table); library(ggplot2); library(patchwork); lib
 
 path <- "figures/fig02_cell_trends.csv"
 if(!file.exists(path)) stop(path, " not found -- run Figure2_rate_of_change.R first")
-w <- fread(path)[var %in% c("wtemp","o2")]
+w <- fread(path)[var %in% c("wtemp","o2sat")]
 bpath <- "figures/fig02_block_trends.csv"
 if(!file.exists(bpath)) stop(bpath, " not found -- run Figure2_rate_of_change.R first")
-bk <- fread(bpath)[var %in% c("wtemp","o2")]
+bk <- fread(bpath)[var %in% c("wtemp","o2sat")]
 ## each 1-m (0.5-m) cell inherits the significance of the depth block it sits in
 w[bk, on=.(lakeid, var, tbin, dbin >= depth_top, dbin <= depth_bottom), `:=`(bsig = i.sig, bslope = i.slope)]
 w[is.na(bsig), bsig := FALSE]
@@ -80,9 +80,9 @@ th <- theme_minimal(base_size=8) + theme(
 pal_T <- scale_fill_gradientn(colours=c("#2166ac","#4393c3","#92c5de","#d1e5f0","#f7f7f7","#fddbc7","#f4a582","#d6604d","#b2182b"),
            limits=c(-1,1), oob=squish, breaks=c(-1,0,1), name="Mean Δ temp\n(°C/decade)")
 pal_O <- scale_fill_gradientn(colours=c("#8c510a","#bf812d","#dfc27d","#f6e8c3","#f5f5f5","#c7eae5","#80cdc1","#35978f","#01665e"),
-           limits=c(-1.5,1.5), oob=squish, breaks=c(-1.5,0,1.5), name="Mean Δ DO\n(mg/L/decade)")
+           limits=c(-15,15), oob=squish, breaks=c(-15,0,15), name="Mean Δ DO\n(% sat/decade)")
 ## bar colours: the increase / decrease ends of each variable's palette
-BARCOL <- list(wtemp=c(up="#d6604d", down="#4393c3"), o2=c(up="#35978f", down="#bf812d"))
+BARCOL <- list(wtemp=c(up="#d6604d", down="#4393c3"), o2sat=c(up="#35978f", down="#bf812d"))
 YMAX <- ceiling(max(c(A$top$up,   B$top$up))/10)*10
 YMIN <- ceiling(max(c(A$top$down, B$top$down))/10)*10
 
@@ -127,13 +127,13 @@ column <- function(vv, ttl, pal, left, S, sizename, tag=NULL){
 ##   fig03_volatility.png         every depth bin weighted equally
 ##   fig03_volatility_volume.png  the same, weighted by lake volume
 save_fig <- function(S, ttl_T, ttl_O, sizename, outfile){
-  p <- (column("wtemp", ttl_T, pal_T, TRUE, S, sizename) | column("o2", ttl_O, pal_O, FALSE, S, sizename)) +
+  p <- (column("wtemp", ttl_T, pal_T, TRUE, S, sizename) | column("o2sat", ttl_O, pal_O, FALSE, S, sizename)) +
     plot_layout(guides="collect") & theme(legend.position="bottom")
   p <- p + plot_annotation(theme=theme(plot.margin=margin(5, 14, 5, 5)))   # room for the 'Browning' label
   ggsave(outfile, p, width=6.5, height=4.9, dpi=500, bg="white"); cat("wrote", outfile, "\n")
 }
-save_fig(A, "Temperature", "Dissolved oxygen", "% of depth range\nin significant blocks", "figures/fig03_volatility.png")
-save_fig(B, "Temperature", "Dissolved oxygen",
+save_fig(A, "Temperature", "Dissolved oxygen saturation", "% of depth range\nin significant blocks", "figures/fig03_volatility.png")
+save_fig(B, "Temperature", "Dissolved oxygen saturation",
          "% of lake volume\nin significant blocks", "figures/fig03_volatility_volume.png")
 
 ## Title + caption off the PNG, into the shared captions.csv (same convention as the other fig*.R)
@@ -162,7 +162,7 @@ write_captions(rbind(
     title="When in the open-water season temperature and oxygen are changing",
     caption=paste0(common,
       "Tiles: mean trend across all depth bins for each lake and half-month period (temperature in °C per ",
-      "decade; dissolved oxygen in mg/L per decade), each depth bin weighted equally. Dots: percentage of that ",
+      "decade; dissolved oxygen saturation in % per decade), each depth bin weighted equally. Dots: percentage of that ",
       "lake's depth range ", dots, bars, tail_txt)),
   data.table(file="figures/fig03_volatility_volume.png",
     title="Seasonal summary of trends weighted by lake volume",
